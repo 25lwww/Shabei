@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="katex.min.css">
+<style>
+  :root {
+    --fg: #191C1A; --muted: #404943; --line: #DCE5DD; --code-bg: #F1F4F0;
+    --quote: #15654A; --link: #15654A;
+  }
+  body.dark {
+    --fg: #E1E3DF; --muted: #C0C9C2; --line: #404943; --code-bg: #1B211E;
+    --quote: #8BD6B3; --link: #8BD6B3;
+  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body {
+    font-family: -apple-system, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px; line-height: 1.78; color: var(--fg);
+    -webkit-text-size-adjust: 100%; word-break: break-word;
+    padding: 2px 0 8px 0;
+  }
+  #root > :first-child { margin-top: 0; }
+  #root > :last-child { margin-bottom: 0; }
+  p { margin: 0.55em 0; }
+  h1, h2, h3, h4 { line-height: 1.35; margin: 1.1em 0 0.5em; font-weight: 600; }
+  h1 { font-size: 1.45em; } h2 { font-size: 1.28em; } h3 { font-size: 1.12em; } h4 { font-size: 1em; }
+  ul, ol { padding-left: 1.35em; margin: 0.5em 0; }
+  li { margin: 0.25em 0; }
+  code {
+    font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 0.9em; background: var(--code-bg); padding: 0.12em 0.36em; border-radius: 6px;
+  }
+  pre {
+    background: var(--code-bg); padding: 12px 14px; border-radius: 14px; overflow-x: auto;
+    margin: 0.7em 0; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; line-height: 1.6; }
+  blockquote {
+    margin: 0.7em 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid var(--quote);
+    color: var(--muted);
+  }
+  a { color: var(--link); text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 0.7em 0; font-size: 0.94em; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  th { background: var(--code-bg); font-weight: 600; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 1.1em 0; }
+  img { max-width: 100%; border-radius: 12px; }
+  .katex { font-size: 1.02em; }
+  .katex-display { margin: 0.7em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .empty { color: var(--muted); font-size: 0.95em; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="marked.umd.js"></script>
+<script src="katex.min.js"></script>
+<script src="auto-render.min.js"></script>
+<script>
+  var root = document.getElementById('root');
+
+  // 公式先摘出来占位，再交给 marked。否则 $f'_{-}(x_0)$ 里的下划线会被当成强调符，
+  // 公式直接被撕碎，KaTeX 再也找不到它。
+  var PH_OPEN = '\u0001';
+  function protectMath(src) {
+    var store = [];
+    var out = src.replace(/\$\$([\s\S]*?)\$\$|\$([^$\n]+?)\$/g, function (m, blk, inl) {
+      store.push({ tex: blk !== undefined ? blk : inl, display: blk !== undefined });
+      return PH_OPEN + (store.length - 1) + PH_OPEN;
+    });
+    return { out: out, store: store };
+  }
+
+  function restoreMath(html, store) {
+    return html.replace(/\u0001(\d+)\u0001/g, function (m, i) {
+      var item = store[Number(i)];
+      if (!item) return m;
+      return item.display ? '$$' + item.tex + '$$' : '$' + item.tex + '$';
+    });
+  }
+
+  function render(md, dark) {
+    document.body.classList.toggle('dark', !!dark);
+    var src = (md || '').trim();
+    if (!src) {
+      root.innerHTML = '<div class="empty">（这条知识点还没有正文）</div>';
+      return;
+    }
+    var guarded = protectMath(src);
+    var html;
+    try {
+      html = marked.parse(guarded.out, { gfm: true, breaks: true });
+    } catch (e) {
+      html = esc(guarded.out);
+    }
+    root.innerHTML = restoreMath(html, guarded.store);
+    try {
+      renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false,
+        trust: false
+      });
+    } catch (e) { /* 公式坏了就保留原文 */ }
+    reportHeight();
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function reportHeight() {
+    if (window.Shell && window.Shell.onHeight) {
+      window.Shell.onHeight(Math.ceil(document.body.scrollHeight));
+    }
+  }
+
+  window.addEventListener('load', reportHeight);
+  new ResizeObserver(reportHeight).observe(document.body);
+</script>
+</body>
+</html>
