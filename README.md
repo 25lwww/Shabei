@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DD68C?style=flat-square" alt="License"></a>
+  <img src="https://github.com/25lwww/Shabei/actions/workflows/ci.yml/badge.svg" alt="CI">
   <img src="https://img.shields.io/badge/Android-26%2B-3DD68C?style=flat-square&logo=android&logoColor=white" alt="Android 26+">
   <img src="https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/Compose-BOM%202025.10.00-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" alt="Compose">
