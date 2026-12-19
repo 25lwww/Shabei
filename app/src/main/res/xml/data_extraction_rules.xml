@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <!-- 只备份数据库；API Key 存在 sharedpref 里，不在包含范围内 -->
         <include domain="database" path="." />
-        <exclude domain="sharedpref" path="mnemo_secrets.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
